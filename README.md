@@ -1,6 +1,6 @@
 # NC OSA Genie Workshop for Technical Users
 
-One-hour hands-on session for OSA's technical team, Tue, Nov 17, 2026, 12:00 to 1:00 PM ET. Companion to the business-user workshop at https://amirlyall.github.io/osa-genie-workshop/.
+One-hour hands-on session for OSA's technical team, Tue, Dec 1, 2026, 12:00 to 1:00 PM ET. Companion to the business-user workshop at https://amirlyall.github.io/osa-genie-workshop/.
 
 | File | What it is |
 |---|---|
