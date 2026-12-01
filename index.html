@@ -54,7 +54,6 @@
     <a href="#lab3"><span class="bullet sm b-yellow">3</span>Curate the agent</a>
     <a href="#lab4"><span class="bullet sm b-green">4</span>Re-run and refine</a>
     <a href="#lab5"><span class="bullet sm b-purple">5</span>Keep it as code</a>
-    <a href="#homework"><span class="stop"></span>After the session</a>
     <a href="#cheatsheet"><span class="stop"></span>Cheat sheet</a>
     <a href="#troubleshooting"><span class="stop"></span>Troubleshooting &amp; FAQ</a>
   </div>
@@ -708,26 +707,6 @@ python inline_space.py pcard_review</pre></div>
 
   <h3>Genie Workbench</h3>
   <p>Genie Workbench is a Databricks App that does much of this automatically. It gives an agent a quick quality score with recommendations, and its <strong>Auto-Optimize</strong> job tries changes against your benchmarks and keeps the ones that raise the score. The job runs in the background, so it suits overnight tuning rather than a live session.</p>
-</section>
-
-<!-- ============================================================ HOMEWORK -->
-<section id="homework">
-  <h2>After the session</h2>
-  <h3>Running it in production</h3>
-  <div class="checklist" data-group="prod">
-    <label><input type="checkbox" data-id="p1"> Name an owner for every shared agent.</label>
-    <label><input type="checkbox" data-id="p2"> Keep 20 to 50 benchmark questions per agent, drawn from what users really ask, including more than one phrasing of each.</label>
-    <label><input type="checkbox" data-id="p3"> Re-run benchmarks after every change to instructions, examples or data, and before deploying the bundle.</label>
-    <label><input type="checkbox" data-id="p4"> Review <strong>Monitor</strong> weekly. Every Fix it or Request review is a candidate benchmark question.</label>
-    <label><input type="checkbox" data-id="p5"> Collect real questions from business users, and turn the ones Genie gets wrong into benchmark questions.</label>
-    <label><input type="checkbox" data-id="p6"> Move definitions that more than one agent needs into a shared metric view, instead of repeating them in instructions.</label>
-  </div>
-  <h3>Hand-tuned vs. Auto-Optimize</h3>
-  <ol class="steps" data-group="hw">
-    <li><label><input type="checkbox" data-id="h1"> Make a bare agent from the six tables and load the same 10 benchmark questions.</label></li>
-    <li><label><input type="checkbox" data-id="h2"> Point Genie Workbench Auto-Optimize at it and let it run.</label></li>
-    <li><label><input type="checkbox" data-id="h3"> Re-run the benchmarks, and compare the score and the changes it made with the agent you curated by hand today.</label></li>
-  </ol>
 </section>
 
 <!-- ============================================================ CHEAT SHEET -->
