@@ -1,5 +1,5 @@
 # Starter configuration for the NC OSA Genie workshop bundle.
-# Next step: databricks bundle generate genie-space --existing-id <agent ID> --key pcard_review
+# Next step: pull your agent in with databricks bundle generate genie-space, then python inline_space.py
 bundle:
   name: osa-pcard-genie
   engine: direct # Genie agents need the direct deployment engine

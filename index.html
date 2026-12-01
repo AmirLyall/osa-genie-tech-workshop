@@ -625,12 +625,13 @@ WHERE c.card_status = &#x27;Active&#x27;
 <section id="lab5" class="lab">
   <h2><span class="bullet b-purple">5</span> Keep it as code</h2>
   <p class="goal"><strong>Goal:</strong> save the curated agent as a Declarative Automation Bundle, so it can be reviewed in Git and deployed again. <span class="time">12:45 · 15 min</span></p>
-  <p>The bundle holds everything you built: the tables, instructions, example queries, synonyms, accepted fixes and all 10 benchmark questions. You'll do it from the workspace, with one command in the web terminal to pull the agent in.</p>
+  <p>The bundle holds everything you built in one YAML file: the tables and your metric view, the text instructions, SQL expressions, joins, example queries, any synonyms and accepted fixes, and all 10 benchmark questions. The glossary Page lives in Discover, not in the agent, so it isn't part of the bundle.</p>
+  <p>Bundles in the workspace live in a Git folder. You'll clone this workshop's repo, which already contains a bundle, so you don't create one yourself.</p>
   <ol class="steps" data-group="lab5b">
-    <li><label><input type="checkbox" data-id="l5d"> In <strong>Workspace</strong>, open your Git folder. Click <strong>Create</strong>, then <strong>Bundle</strong>. Name it <code>osa-pcard-genie</code>, choose the empty template, and create it.</label></li>
-    <li><label><input type="checkbox" data-id="l5e"> Click <strong>Open in editor</strong>, open <code>databricks.yml</code>, and replace its contents with:</label>
+    <li><label><input type="checkbox" data-id="l5d"> In <strong>Workspace</strong>, open your home folder. Click <strong>Create</strong>, then <strong>Git folder</strong>. Paste <code>https://github.com/AmirLyall/osa-genie-tech-workshop</code> as the <strong>Git repository URL</strong>, leave the provider and folder name as they are, and click <strong>Create Git folder</strong>.</label></li>
+    <li><label><input type="checkbox" data-id="l5e"> Open the <code>bundle</code> folder in the new Git folder. It's already a bundle, so don't use <strong>Create</strong>, <strong>Bundle</strong>, which would make a second one. Open its <code>databricks.yml</code>. It names the bundle and defines a <strong>dev</strong> target and a <strong>prod</strong> target that renames the copy:</label>
       <div class="codeblock"><pre># Starter configuration for the NC OSA Genie workshop bundle.
-# Next step: databricks bundle generate genie-space --existing-id &lt;agent ID&gt; --key pcard_review
+# Next step: pull your agent in with databricks bundle generate genie-space, then python inline_space.py
 bundle:
   name: osa-pcard-genie
   engine: direct # Genie agents need the direct deployment engine
@@ -654,17 +655,55 @@ targets:
           # permissions:
           #   - level: CAN_RUN
           #     group_name: &lt;auditors group&gt;</pre></div></li>
-    <li><label><input type="checkbox" data-id="l5f"> Pull your agent into the bundle. Open any notebook, connect it to <strong>Serverless</strong>, and click the terminal icon at the bottom of the right sidebar to open the <strong>web terminal</strong>. Then run, using your Git folder's path:</label>
-      <div class="codeblock"><pre data-tpl>cd /Workspace/Users/&lt;you&gt;/&lt;your Git folder&gt;/osa-pcard-genie
-databricks bundle generate genie-space --existing-id {{AGENT_ID}} --key pcard_review</pre></div>
-      <p class="muted small">This adds <code>resources/pcard_review.genie_space.yml</code> and <code>src/pcard_review.geniespace.json</code>. Open the JSON in the editor: that's your curated agent as code.</p></li>
-    <li><label><input type="checkbox" data-id="l5g"> In the bundle editor, click the <strong>deployments</strong> icon. In the <strong>Deployments</strong> pane, choose the <strong>prod</strong> target, click <strong>Deploy</strong>, review the details, and click <strong>Deploy</strong> again.</label></li>
+    <li><label><input type="checkbox" data-id="l5f"> Pull your curated agent into the bundle. Open any notebook, connect it to <strong>Serverless</strong>, and click the terminal icon at the bottom of the right sidebar to open the <strong>web terminal</strong>. Then run these three commands, with your email in the path:</label>
+      <div class="codeblock"><pre data-tpl>cd "/Workspace/Users/&lt;your email&gt;/osa-genie-tech-workshop/bundle"
+databricks bundle generate genie-space --existing-id {{AGENT_ID}} --key pcard_review
+python inline_space.py pcard_review</pre></div>
+      <p class="muted small">The generate command writes the agent's settings to <code>resources/pcard_review.genie_space.yml</code> and its curation to a separate JSON file. <code>inline_space.py</code> moves the curation into the YAML and removes the JSON, so the whole agent is in one readable file.</p></li>
+    <li><label><input type="checkbox" data-id="l5j"> Open <code>resources/pcard_review.genie_space.yml</code>. Everything from sections 2 to 4 is under <code>serialized_space</code>. Find your metric view, your instructions, the late statements example query and its parameter, and the benchmark questions. It looks like this, shortened:</label>
+      <div class="codeblock"><pre>resources:
+  genie_spaces:
+    pcard_review:
+      title: P-Card Benchmarks (jsmith)
+      warehouse_id: ...
+      serialized_space:
+        data_sources:
+          tables:              # the six tables and your metric view, with any synonyms
+          - identifier: osa_main.osa_pcard_review.agencies
+          - identifier: osa_main.adhoc_jsmith.pcard_metrics_jsmith
+        instructions:
+          example_question_sqls:   # example queries
+          - parameters:
+            - name: as_of_date
+              type_hint: DATE
+            question:
+            - How many statements were late?
+            sql:
+            - |-
+              SELECT COUNT(*) AS late_statements
+              FROM ...monthly_statements
+              WHERE (reconciled AND days_to_reconcile &gt; 30)
+                 OR (NOT reconciled AND DATEDIFF(:as_of_date, statement_date) &gt; 30)
+          join_specs: [...]
+          sql_snippets:        # filters and measures, including accepted fixes
+            filters: [...]
+            measures: [...]
+          text_instructions:   # your text instructions
+          - content:
+            - |-
+              The data runs through June 30, 2026. Treat 2026-06-30 as today. ...
+        benchmarks:
+          questions:           # the 10 benchmark questions and their reference SQL
+          - question:
+            - Who kept spending after they left?</pre></div></li>
+    <li><label><input type="checkbox" data-id="l5g"> Open <code>databricks.yml</code> again and click the <strong>deployments</strong> icon. In the <strong>Deployments</strong> pane, choose the <strong>prod</strong> target, click <strong>Deploy</strong>, review the details, and click <strong>Deploy</strong> again.</label></li>
     <li><label><input type="checkbox" data-id="l5h"> When it finishes, <strong>P-Card Review (Production)</strong> appears under <strong>Bundle resources</strong>. Open it, click <strong>Benchmark</strong>, and run the benchmarks to confirm the copy scores the same.</label></li>
-    <li><label><input type="checkbox" data-id="l5i"> Commit the bundle from the Git folder, so the curation is versioned.</label></li>
+    <li><label><input type="checkbox" data-id="l5i"> Click the branch name at the top of the Git folder to see your changes: the new <code>resources</code> folder. You can't push to the workshop repo. In production, the Git folder is a clone of OSA's own repo, and you commit and push here so the curation is versioned and reviewed.</label></li>
   </ol>
   <h4>Making changes from here on</h4>
-  <p>Edit your own agent in the UI and re-run its benchmarks. Then run the command below in the web terminal to pull the changes into the bundle, review the diff in the Git folder, commit, and deploy <strong>prod</strong> again from the <strong>Deployments</strong> pane.</p>
-  <div class="codeblock"><pre>databricks bundle generate genie-space --resource pcard_review --force</pre></div>
+  <p>Edit your own agent in the UI and re-run its benchmarks. Then run the commands below in the web terminal, from the <code>bundle</code> folder, to pull the changes into the YAML. Review the diff in the Git folder, commit, and deploy <strong>prod</strong> again from the <strong>Deployments</strong> pane.</p>
+  <div class="codeblock"><pre data-tpl>databricks bundle generate genie-space --existing-id {{AGENT_ID}} --key pcard_review --force
+python inline_space.py pcard_review</pre></div>
   <div class="callout info"><strong>Before sharing the production copy,</strong> uncomment the <code>permissions</code> block in <code>databricks.yml</code> and set the auditors' group, so access is part of the code too. Deploying to another workspace is done with the CLI from a CI/CD pipeline, not from the workspace UI.</div>
 
   <h3>Genie Workbench</h3>
@@ -705,7 +744,7 @@ databricks bundle generate genie-space --existing-id {{AGENT_ID}} --key pcard_re
       <li><strong>Agent-level descriptions and synonyms:</strong> Configure, Sources, pencil on a column.</li>
       <li><strong>Proposed fixes:</strong> a failed question in Evaluations, then Review proposed fixes.</li>
       <li><strong>Glossary:</strong> Discover, Pages, Create page.</li>
-      <li><strong>Bundle:</strong> a Git folder, Create, Bundle. Deploy from the Deployments pane.</li></ul></div>
+      <li><strong>Bundle:</strong> the <code>bundle</code> folder in your Git folder clone of the workshop repo. Pull the agent in from the web terminal, then deploy from the Deployments pane.</li></ul></div>
     <div class="card"><h3>Habits</h3><ul>
       <li>Measure before you change anything.</li>
       <li>One fix at a time, then re-run.</li>
